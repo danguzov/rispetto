@@ -47,4 +47,6 @@ Route::post('/porudzbina/{token}/push', [OrderPushSubscriptionController::class,
 
 require __DIR__.'/dashboard.php';
 
+require __DIR__.'/kasa.php';
+
 require __DIR__.'/settings.php';

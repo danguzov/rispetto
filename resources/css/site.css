@@ -1,10 +1,14 @@
 @import 'tailwindcss';
 
 @source '../views/components/site';
+@source '../views/components/layouts/kasa.blade.php';
 @source '../views/sections';
 @source '../views/pages';
 @source '../views/errors';
 @source '../views/partials/site-head.blade.php';
+@source '../views/livewire/kasa';
+
+@custom-variant kasa-wide (@media (min-width: 56rem));
 
 @theme {
     --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -32,6 +36,22 @@
 }
 
 @layer components {
+    .kasa-root {
+        color-scheme: dark;
+    }
+
+    .kasa-shell {
+        padding-top: max(1rem, env(safe-area-inset-top, 0));
+        padding-right: max(1rem, env(safe-area-inset-right, 0));
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0));
+        padding-left: max(1rem, env(safe-area-inset-left, 0));
+    }
+
+    .kasa-board {
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+    }
+
     .site-heading {
         @apply font-display text-3xl font-medium tracking-tight text-rispetto-text sm:text-4xl lg:text-5xl;
     }

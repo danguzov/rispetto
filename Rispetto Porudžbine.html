@@ -1,0 +1,356 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rispetto Porudžbine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: tablet landscape. Bubble grid on the left, running order panel on the right. Dark ground like rispetto.rs (#050505), italic serif accent words like the site headings. */
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --surface: #121110;
+  --surface-2: #1b1917;
+  --line: #2a2723;
+  --fg: #f2ede4;
+  --muted: #9a9288;
+  --accent: #c9a56b;
+  --accent-ink: #1a1408;
+  --danger: #d9694f;
+  --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; min-height: 0; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 4px 18px; }
+.brand { font-family: var(--display); font-size: 34px; font-weight: 600; letter-spacing: .02em; line-height: 1; }
+.brand em { color: var(--accent); font-style: italic; }
+.crumb { color: var(--muted); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+h1 { font-family: var(--display); font-weight: 500; font-size: 44px; line-height: 1.05; margin: 0 4px 18px; text-wrap: balance; }
+h1 em { color: var(--accent); font-style: italic; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 24px; }
+.bubbles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.bubble {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  min-height: 96px; padding: 14px 26px; display: flex; align-items: center; justify-content: center;
+  text-align: center; font-family: var(--display); font-size: 25px; font-weight: 600; line-height: 1.1;
+  position: relative; transition: background .15s, border-color .15s, transform .1s;
+}
+.bubble:active { transform: scale(.97); background: var(--surface-2); border-color: var(--accent); }
+.badge {
+  position: absolute; top: 6px; right: 10px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font: 600 14px/28px var(--body); text-align: center;
+}
+.back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 15px; }
+.dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.dish {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 44px; padding: 20px 18px 18px 28px;
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.dish.has { border-color: var(--accent); }
+.dish h3 { margin: 0; font-family: var(--display); font-size: 26px; line-height: 1.1; font-weight: 600; }
+.dish p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.dish .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; }
+.price { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--accent); white-space: nowrap; }
+.qty { display: flex; align-items: center; gap: 8px; }
+.qty button { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-size: 30px; line-height: 1; display: grid; place-items: center; }
+.qty button.plus { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.qty button:disabled { opacity: .3; }
+.qty button:active:not(:disabled) { transform: scale(.92); }
+.qty output { min-width: 34px; text-align: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); padding: 40px 12px; line-height: 1.6; max-width: 46ch; }
+/* order panel */
+aside { background: var(--surface); border: 1px solid var(--line); border-radius: 36px; display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 22px 20px 20px; }
+aside h2 { margin: 0 6px 12px; font-family: var(--display); font-size: 30px; font-weight: 600; }
+aside h2 em { color: var(--accent); }
+.lines { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.line { display: flex; justify-content: space-between; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.line span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.line b { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.line span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 6px 12px; font-size: 15px; color: var(--muted); }
+.total strong { font-family: var(--display); font-size: 32px; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cta { width: 100%; min-height: 64px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 18px; letter-spacing: .02em; }
+.cta:disabled { opacity: .3; }
+.ghost { width: 100%; min-height: 52px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-top: 10px; }
+/* timer setup + run */
+.center { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 8px 4px 24px; text-align: center; }
+.stepper { display: flex; align-items: center; gap: 26px; }
+.stepper button { width: 88px; height: 88px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); font-size: 44px; line-height: 1; display: grid; place-items: center; }
+.stepper button:active { border-color: var(--accent); }
+.mins { font-family: var(--display); font-size: 150px; line-height: .9; font-weight: 600; min-width: 3ch; font-variant-numeric: tabular-nums; }
+.unit { color: var(--muted); letter-spacing: .2em; text-transform: uppercase; font-size: 14px; margin-top: -10px; }
+.presets { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.presets button { padding: 14px 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; font-variant-numeric: tabular-nums; }
+.presets button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.start { min-width: 320px; }
+.clock { font-family: var(--display); font-weight: 600; font-size: clamp(110px, 24vw, 260px); line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.ring { width: min(100%, 560px); height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.ring i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 999px; transform-origin: left; }
+.done .clock { color: var(--danger); animation: pulse 1s ease-in-out infinite; }
+.state { color: var(--muted); letter-spacing: .2em; text-transform: uppercase; font-size: 14px; }
+.btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.btns button { min-width: 180px; min-height: 60px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; padding: 0 28px; }
+.btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .done .clock { animation: none; } * { transition: none !important; } }
+@media (max-width: 900px) {
+  body { height: auto; }
+  html, body { height: auto; }
+  .app { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .scroll, .center { overflow: visible; }
+  aside { border-radius: 28px; }
+  h1 { font-size: 34px; }
+  .mins { font-size: 110px; }
+  .start { min-width: 0; }
+}
+</style>
+
+<div class="app">
+  <div class="main">
+    <header>
+      <div class="brand">Rispetto<em>.</em></div>
+      <div class="crumb" id="crumb"></div>
+    </header>
+    <div id="view" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  </div>
+  <aside>
+    <h2>Porudžbina <em id="count"></em></h2>
+    <div class="lines" id="lines"></div>
+    <div class="total"><span>Ukupno</span><strong id="total">0 RSD</strong></div>
+    <button class="cta" id="finish" type="button">Završi porudžbinu</button>
+    <button class="ghost" id="clear" type="button">Poništi sve</button>
+  </aside>
+</div>
+
+<script>
+/* Jelovnik. Cene i jela koja su preuzeta sa rispetto.rs/jelovnik. Dopuni listu po potrebi. */
+var MENU = [
+  { id: 'dorucak', name: 'Doručak (do 13 h)', items: [
+    ['Rispetto 1', 660, '3 jaja, kulen, berlinska kobasica, pečurke, zdenka, urnebes, domaći hleb.'],
+    ['Rispetto 2', 610, 'Pohovani kačkavalj, berlinska kobasica, senf, tartar, domaći hleb.'],
+    ['Rispetto 3', 610, '2 jaja, berlinska kobasica, feta, senf, paradajz, domaći hleb.'],
+    ['Jaja na oko / Omlet / Kajgana', 580, '3 jaja, slanina ili šunka, feta, paradajz, domaći hleb.'],
+    ['Omlet sa povrćem', 600, '3 jaja, povrće, feta, paradajz, domaći hleb.'],
+    ['Lepinja u kajmaku', 590, 'Lepinja od domaćeg testa, kajmak, jaje, pršuta.'],
+    ['Italijanske prženice', 630, 'Izbor jednog dodatka: kulen, pečenica, šunka ili svinjski pršut.'],
+    ['Domaća palenta', 480, 'Mladi kajmak, sir, pančeta.'],
+    ['Slani domaći uštipci', 540, 'Domaće testo, kajmak, ajvar, pršuta.'],
+    ['Slatki domaći uštipci', 440, 'Domaće testo, džem, eurokrem.'],
+    ['Mortadela doručak', 610, '3 jaja, mortadela, prženice, ajsberg, pavlaka, ajvar, paradajz.']
+  ]},
+  { id: 'sendvici', name: 'Sendviči', items: [] },
+  { id: 'salate', name: 'Salate', items: [] },
+  { id: 'predjelo', name: 'Predjelo', items: [] },
+  { id: 'corbe', name: 'Čorbe', items: [] },
+  { id: 'obrok', name: 'Obrok salate', items: [] },
+  { id: 'rizoto', name: 'Rižoto', items: [] },
+  { id: 'paste', name: 'Paste', items: [
+    ['Carbonara Rispetto', 890, 'Pasta, pančeta, šunka, jaje, parmezan.']
+  ]},
+  { id: 'glavna', name: 'Glavna jela', items: [
+    ['Punjeni svinjski file', 1370, 'Grilovani svinjski file rolovan u pančeti, punjen kačkavaljem, šunkom i kiselim krastavcima, pomrfit.']
+  ]},
+  { id: 'tortilje', name: 'Tortilje', items: [] },
+  { id: 'burgeri', name: 'Burgeri', items: [] },
+  { id: 'pizza', name: 'Pizza', items: [
+    ['Rispetto pizza 25 cm', 830, 'Pelat, mozzarella, goveđa pršuta, rukola, čeri, parmezan.'],
+    ['Rispetto pizza 35 cm', 1420, 'Pelat, mozzarella, goveđa pršuta, rukola, čeri, parmezan.']
+  ]},
+  { id: 'slane', name: 'Slane palačinke', items: [] },
+  { id: 'slatke', name: 'Slatke palačinke', items: [
+    ['Makočinka', 650, 'Mak, nutella, vanil krem, plazma, šlag.']
+  ]}
+];
+MENU.forEach(function (c) {
+  c.items = c.items.map(function (d, i) { return { id: c.id + '-' + i, name: d[0], price: d[1], desc: d[2] }; });
+});
+var ALL = {};
+MENU.forEach(function (c) { c.items.forEach(function (d) { ALL[d.id] = d; }); });
+
+var S = { screen: 'cats', cat: null, qty: {}, minutes: 15, timer: null };
+var $ = function (id) { return document.getElementById(id); };
+var fmt = function (n) { return n.toLocaleString('sr-RS') + ' RSD'; };
+var tick = null, audioCtx = null;
+
+function totals() {
+  var n = 0, sum = 0;
+  Object.keys(S.qty).forEach(function (id) { n += S.qty[id]; sum += S.qty[id] * ALL[id].price; });
+  return { n: n, sum: sum };
+}
+function catCount(c) { return c.items.reduce(function (a, d) { return a + (S.qty[d.id] || 0); }, 0); }
+function change(id, d) {
+  var q = (S.qty[id] || 0) + d;
+  if (q <= 0) delete S.qty[id]; else S.qty[id] = q;
+  renderDishCard(id); renderAside();
+}
+
+function renderAside() {
+  var t = totals(), box = $('lines');
+  $('count').textContent = t.n ? '(' + t.n + ')' : '';
+  $('total').textContent = fmt(t.sum);
+  box.innerHTML = '';
+  if (!t.n) { box.innerHTML = '<div class="empty" style="padding:20px 6px">Izaberite kategoriju i dodajte jela.</div>'; }
+  Object.keys(S.qty).forEach(function (id) {
+    var l = document.createElement('div'); l.className = 'line';
+    l.innerHTML = '<span><b>' + S.qty[id] + '×</b></span><span></span>';
+    l.firstChild.appendChild(document.createTextNode(ALL[id].name));
+    l.lastChild.textContent = fmt(S.qty[id] * ALL[id].price);
+    box.appendChild(l);
+  });
+  var lock = S.screen === 'run';
+  $('finish').hidden = S.screen !== 'cats' && S.screen !== 'dishes';
+  $('clear').hidden = lock || S.screen === 'setup';
+  $('finish').disabled = !t.n;
+  $('clear').disabled = !t.n;
+}
+
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+function renderCats() {
+  S.screen = 'cats'; $('crumb').textContent = 'Kategorije';
+  var v = $('view'); v.innerHTML = '';
+  v.appendChild(el('h1', '', 'Šta ćemo <em>poručiti</em>?'));
+  var sc = el('div', 'scroll'), g = el('div', 'bubbles');
+  MENU.forEach(function (c) {
+    var b = el('button', 'bubble'); b.type = 'button';
+    b.appendChild(document.createTextNode(c.name));
+    var n = catCount(c);
+    if (n) { var bd = el('span', 'badge'); bd.textContent = n; b.appendChild(bd); }
+    b.onclick = function () { S.cat = c; renderDishes(); };
+    g.appendChild(b);
+  });
+  sc.appendChild(g); v.appendChild(sc); renderAside();
+}
+
+function renderDishes() {
+  S.screen = 'dishes'; var c = S.cat; $('crumb').textContent = c.name;
+  var v = $('view'); v.innerHTML = '';
+  var top = el('div', '', ''); top.style.cssText = 'display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 4px 18px';
+  var back = el('button', 'back', '← Kategorije'); back.type = 'button'; back.onclick = renderCats;
+  var h = el('h1'); h.style.margin = '0'; h.textContent = c.name;
+  top.appendChild(back); top.appendChild(h); v.appendChild(top);
+  var sc = el('div', 'scroll'), g = el('div', 'dishes');
+  if (!c.items.length) {
+    sc.appendChild(el('div', 'empty', 'U ovoj kategoriji još nema unetih jela. Dodaj ih u listu MENU u kodu stranice.'));
+  } else {
+    c.items.forEach(function (d) { var card = el('div', 'dish'); card.id = 'd-' + d.id; g.appendChild(card); });
+    sc.appendChild(g);
+  }
+  v.appendChild(sc);
+  c.items.forEach(function (d) { renderDishCard(d.id); });
+  renderAside();
+}
+
+function renderDishCard(id) {
+  var card = $('d-' + id); if (!card) return;
+  var d = ALL[id], q = S.qty[id] || 0;
+  card.className = 'dish' + (q ? ' has' : '');
+  card.innerHTML = '<h3></h3><p></p><div class="row"><span class="price"></span><div class="qty"><button type="button" class="minus" aria-label="Oduzmi">−</button><output></output><button type="button" class="plus" aria-label="Dodaj">+</button></div></div>';
+  card.querySelector('h3').textContent = d.name;
+  card.querySelector('p').textContent = d.desc;
+  card.querySelector('.price').textContent = fmt(d.price);
+  card.querySelector('output').textContent = q;
+  var m = card.querySelector('.minus'); m.disabled = !q;
+  m.onclick = function () { change(id, -1); };
+  card.querySelector('.plus').onclick = function () { change(id, 1); };
+}
+
+function renderSetup() {
+  S.screen = 'setup'; $('crumb').textContent = 'Tajmer';
+  var v = $('view'); v.innerHTML = '';
+  var top = el('div'); top.style.cssText = 'margin:0 4px';
+  var back = el('button', 'back', '← Nazad na jelovnik'); back.type = 'button'; back.onclick = renderCats;
+  top.appendChild(back); v.appendChild(top);
+  var c = el('div', 'center');
+  c.innerHTML = '<h1 style="margin:0">Za koliko minuta <em>ističe</em>?</h1>' +
+    '<div class="stepper"><button type="button" id="mm" aria-label="Manje">−</button>' +
+    '<div><div class="mins" id="mv"></div><div class="unit">minuta</div></div>' +
+    '<button type="button" id="mp" aria-label="Više">+</button></div>' +
+    '<div class="presets" id="pre"></div>' +
+    '<button type="button" class="cta start" id="go">Započni</button>';
+  v.appendChild(c);
+  var upd = function () {
+    $('mv').textContent = S.minutes;
+    Array.prototype.forEach.call($('pre').children, function (b) { b.classList.toggle('on', +b.dataset.m === S.minutes); });
+  };
+  [5, 10, 15, 20, 30, 45, 60].forEach(function (m) {
+    var b = el('button'); b.type = 'button'; b.dataset.m = m; b.textContent = m + ' min';
+    b.onclick = function () { S.minutes = m; upd(); };
+    $('pre').appendChild(b);
+  });
+  $('mm').onclick = function () { S.minutes = Math.max(1, S.minutes - 1); upd(); };
+  $('mp').onclick = function () { S.minutes = Math.min(180, S.minutes + 1); upd(); };
+  $('go').onclick = startTimer;
+  upd(); renderAside();
+}
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function show(ms) { var s = Math.ceil(ms / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+
+function startTimer() {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+  var total = S.minutes * 60000;
+  S.timer = { total: total, left: total, end: Date.now() + total, paused: false, done: false };
+  renderRun();
+}
+
+function renderRun() {
+  S.screen = 'run'; $('crumb').textContent = 'Priprema u toku';
+  var v = $('view'); v.innerHTML = '';
+  var c = el('div', 'center');
+  c.id = 'runbox';
+  c.innerHTML = '<div class="state" id="st"></div><div class="clock" id="clk"></div><div class="ring"><i id="bar"></i></div>' +
+    '<div class="btns"><button type="button" id="pz"></button><button type="button" id="rs">Restartuj</button><button type="button" class="primary" id="nw">Nova porudžbina</button></div>';
+  v.appendChild(c);
+  $('pz').onclick = function () {
+    var t = S.timer; if (t.done) return;
+    if (t.paused) { t.end = Date.now() + t.left; t.paused = false; } else { t.left = Math.max(0, t.end - Date.now()); t.paused = true; }
+    draw();
+  };
+  $('rs').onclick = function () { var t = S.timer; t.left = t.total; t.end = Date.now() + t.total; t.paused = false; t.done = false; draw(); };
+  $('nw').onclick = function () { clearInterval(tick); S.timer = null; S.qty = {}; renderCats(); };
+  clearInterval(tick); tick = setInterval(draw, 250);
+  draw(); renderAside();
+}
+
+function beep() {
+  if (!audioCtx) return;
+  try {
+    [0, 0.4, 0.8].forEach(function (d) {
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      var t0 = audioCtx.currentTime + d;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      o.start(t0); o.stop(t0 + 0.32);
+    });
+  } catch (e) {}
+}
+
+function draw() {
+  var t = S.timer; if (!t || !$('clk')) return;
+  var left = t.paused ? t.left : Math.max(0, t.end - Date.now());
+  if (!t.paused && !t.done && left <= 0) { t.done = true; beep(); }
+  $('clk').textContent = show(left);
+  $('bar').style.transform = 'scaleX(' + (t.total ? left / t.total : 0) + ')';
+  $('runbox').classList.toggle('done', t.done);
+  $('st').textContent = t.done ? 'Vreme je isteklo' : t.paused ? 'Pauzirano' : 'Preostalo vreme';
+  $('pz').textContent = t.paused ? 'Nastavi' : 'Pauziraj';
+  $('pz').disabled = t.done; $('pz').style.opacity = t.done ? .3 : 1;
+}
+
+$('finish').onclick = function () { if (totals().n) renderSetup(); };
+$('clear').onclick = function () { S.qty = {}; S.screen === 'dishes' ? renderDishes() : renderCats(); };
+renderCats();
+</script>
+
+</body></html>
