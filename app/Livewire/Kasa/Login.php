@@ -48,7 +48,7 @@ class Login extends Component
 
         session()->regenerate();
 
-        $this->redirectIntended(route('kasa.home'), navigate: false);
+        $this->redirectIntended(auth()->user()->kasaHome(), navigate: false);
     }
 
     protected function ensureIsNotRateLimited(): void

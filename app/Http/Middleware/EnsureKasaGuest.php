@@ -14,7 +14,7 @@ class EnsureKasaGuest
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()) {
-            return redirect()->route('kasa.home');
+            return redirect()->to($request->user()->kasaHome());
         }
 
         return $next($request);

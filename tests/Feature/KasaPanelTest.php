@@ -1,9 +1,13 @@
 <?php
 
+use App\Enums\KasaTicketStatus;
 use App\Enums\ProductType;
+use App\Livewire\Kasa\Board;
+use App\Livewire\Kasa\Kitchen;
 use App\Livewire\Kasa\Login;
 use App\Models\Category;
 use App\Models\Drink;
+use App\Models\KasaTicket;
 use App\Models\MenuItem;
 use App\Models\User;
 use App\Support\KasaMenu;
@@ -138,11 +142,60 @@ test('board lists active food and keeps hidden dishes and drinks out', function 
         ->assertSee('Test jelo')
         ->assertSee('660')
         ->assertSee('Nova porudžbina')
-        ->assertSee('Završi')
+        ->assertSee('Prosledi')
+        ->assertDontSee('Štoperica kreće')
         ->assertDontSee('Jaja i kulen.')
         ->assertDontSee('Skriveni omlet')
         ->assertDontSee('Čaša crnog')
         ->assertSee('noindex, nofollow');
 
     $this->get(route('menu'))->assertDontSee('Test jelo');
+});
+
+test('waiter forwards an order and the kitchen starts the clock', function () {
+    $waiter = User::factory()->create();
+    $kitchen = User::factory()->kitchen()->create();
+
+    $this->actingAs($kitchen)->get(route('kasa.home'))->assertRedirect(route('kasa.kitchen'));
+    $this->actingAs($waiter)->get(route('kasa.kitchen'))->assertRedirect(route('kasa.home'));
+
+    Livewire::actingAs($waiter)
+        ->test(Board::class)
+        ->call('sendOrder', [
+            ['id' => 'kasa-test-jelo', 'qty' => 2],
+        ]);
+
+    $ticket = KasaTicket::query()->first();
+
+    expect($ticket)->not->toBeNull()
+        ->and($ticket->status)->toBe(KasaTicketStatus::Started)
+        ->and($ticket->lines[0]['name'])->toBe('Test jelo')
+        ->and($ticket->lines[0]['qty'])->toBe(2)
+        ->and($ticket->lines[0]['price'])->toBe(450)
+        ->and($ticket->started_at)->not->toBeNull();
+
+    $this->actingAs($kitchen)
+        ->get(route('kasa.kitchen'))
+        ->assertOk()
+        ->assertSee('Test jelo')
+        ->assertSee('Završi')
+        ->assertDontSee('Započni')
+        ->assertSee('data-kasa-clock', false)
+        ->assertSee('900');
+
+    Livewire::actingAs($kitchen)->test(Kitchen::class)->call('finish', $ticket->id);
+
+    $this->actingAs($kitchen)
+        ->get(route('kasa.kitchen'))
+        ->assertDontSee('Test jelo');
+});
+
+test('kitchen account signs in to the kitchen board', function () {
+    $kitchen = User::factory()->kitchen()->create();
+
+    Livewire::test(Login::class)
+        ->set('email', $kitchen->email)
+        ->set('password', 'password')
+        ->call('login')
+        ->assertRedirect(route('kasa.kitchen'));
 });

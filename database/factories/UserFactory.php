@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\KasaRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +34,7 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'kasa_role' => KasaRole::Waiter,
         ];
     }
 
@@ -55,6 +57,16 @@ class UserFactory extends Factory
             'two_factor_secret' => encrypt('secret'),
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    /**
+     * Tablet u kuhinji.
+     */
+    public function kitchen(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'kasa_role' => KasaRole::Kitchen,
         ]);
     }
 }

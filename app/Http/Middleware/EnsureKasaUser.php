@@ -17,6 +17,10 @@ class EnsureKasaUser
             return redirect()->guest(route('kasa.login'));
         }
 
+        if ($request->user()->isKitchen()) {
+            return redirect()->route('kasa.kitchen');
+        }
+
         return $next($request);
     }
 }

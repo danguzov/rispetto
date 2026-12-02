@@ -7,14 +7,7 @@
                 catId: null,
                 orders: [],
                 activeId: null,
-                now: Date.now(),
-                tick: null,
-
-                init() {
-                    this.tick = setInterval(() => {
-                        this.now = Date.now();
-                    }, 250);
-                },
+                sendingId: null,
 
                 get cat() {
                     return this.menu.find((category) => category.id === this.catId) || null;
@@ -74,20 +67,6 @@
                     return Number(amount).toLocaleString('sr-RS') + ' RSD';
                 },
 
-                elapsed(order) {
-                    if (!order.startedAt) {
-                        return '00:00';
-                    }
-
-                    const seconds = Math.floor(Math.max(0, this.now - order.startedAt) / 1000);
-
-                    return this.pad(Math.floor(seconds / 60)) + ':' + this.pad(seconds % 60);
-                },
-
-                pad(value) {
-                    return (value < 10 ? '0' : '') + value;
-                },
-
                 openCat(id) {
                     this.catId = id;
                     this.screen = 'dishes';
@@ -100,7 +79,7 @@
                 freshOrder() {
                     const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
 
-                    return { id: id, lines: {}, startedAt: null };
+                    return { id: id, lines: {} };
                 },
 
                 change(id, delta) {
@@ -129,8 +108,7 @@
                         return;
                     }
 
-                    const startedAt = order.startedAt || Date.now();
-                    this.orders = this.orders.map((entry) => entry.id === order.id ? { ...entry, lines: lines, startedAt: startedAt } : entry);
+                    this.orders = this.orders.map((entry) => entry.id === order.id ? { ...entry, lines: lines } : entry);
                 },
 
                 newOrder() {
@@ -145,17 +123,31 @@
                     this.activeId = id;
                 },
 
-                finish(id) {
-                    this.orders = this.orders.filter((order) => order.id !== id);
-                    if (this.activeId === id) {
-                        this.activeId = this.orders.length ? this.orders[this.orders.length - 1].id : null;
+                async send(id) {
+                    const order = this.orders.find((entry) => entry.id === id);
+                    if (!order || this.sendingId) {
+                        return;
                     }
-                },
 
-                destroy() {
-                    if (this.tick) {
-                        clearInterval(this.tick);
-                        this.tick = null;
+                    const payload = this.linesFor(order).map((line) => ({
+                        id: line.id,
+                        qty: line.qty,
+                    }));
+
+                    if (!payload.length) {
+                        return;
+                    }
+
+                    this.sendingId = id;
+
+                    try {
+                        await this.$wire.sendOrder(payload);
+                        this.orders = this.orders.filter((entry) => entry.id !== id);
+                        if (this.activeId === id) {
+                            this.activeId = this.orders.length ? this.orders[this.orders.length - 1].id : null;
+                        }
+                    } finally {
+                        this.sendingId = null;
                     }
                 },
             };
@@ -282,7 +274,7 @@
                 </p>
                 <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
                     <p x-show="orders.length === 0" class="text-base leading-relaxed text-rispetto-muted">
-                        Dodajte jelo. Štoperica kreće od 00:00.
+                        Dodajte jelo, pa prosledite u kuhinju.
                     </p>
                     <template x-for="(order, index) in orders" :key="order.id">
                         <article
@@ -290,10 +282,7 @@
                             :class="order.id === activeId ? 'border-rispetto-accent' : 'border-rispetto-border'"
                             @click="selectOrder(order.id)"
                         >
-                            <div class="flex items-baseline justify-between gap-3">
-                                <p class="font-sans text-base font-semibold" x-text="'Porudžbina ' + (index + 1)"></p>
-                                <p class="font-display text-3xl font-semibold tabular-nums" x-text="elapsed(order)"></p>
-                            </div>
+                            <p class="font-sans text-base font-semibold" x-text="'Porudžbina ' + (index + 1)"></p>
                             <div class="mt-3 flex flex-col gap-2">
                                 <template x-for="line in linesFor(order)" :key="line.id">
                                     <div class="flex items-start justify-between gap-3 text-base">
@@ -312,10 +301,11 @@
                                 </p>
                                 <button
                                     type="button"
-                                    class="inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-full bg-rispetto-accent px-5 text-base font-semibold text-rispetto-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rispetto-accent"
-                                    @click.stop="finish(order.id)"
+                                    class="inline-flex min-h-12 w-fit shrink-0 items-center justify-center rounded-full bg-rispetto-accent px-5 text-base font-semibold text-rispetto-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rispetto-accent disabled:opacity-40"
+                                    :disabled="sendingId === order.id"
+                                    @click.stop="send(order.id)"
                                 >
-                                    Završi
+                                    Prosledi
                                 </button>
                             </div>
                         </article>
