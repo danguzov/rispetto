@@ -239,7 +239,6 @@
                                         :class="qtyOf(dish.id) ? 'border-rispetto-accent' : 'border-rispetto-border'"
                                     >
                                         <h2 class="font-sans text-xl font-semibold leading-snug" x-text="dish.name"></h2>
-                                        <p class="text-base leading-relaxed text-rispetto-muted" x-show="dish.desc" x-text="dish.desc"></p>
                                         <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
                                             <span class="text-base font-medium tabular-nums text-rispetto-accent" x-text="fmt(dish.price)"></span>
                                             <div class="flex items-center gap-2">

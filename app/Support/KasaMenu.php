@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Category;
-use App\Models\MenuItem;
 
 final class KasaMenu
 {
@@ -11,7 +10,7 @@ final class KasaMenu
      * Aktivna jela sa javnog jelovnika, spremna za tablet.
      * Veličine pice su posebne stavke, kao na kasi.
      *
-     * @return list<array{id: string, name: string, items: list<array{id: string, name: string, price: int, desc: string}>}>
+     * @return list<array{id: string, name: string, items: list<array{id: string, name: string, price: int}>}>
      */
     public static function catalog(): array
     {
@@ -39,7 +38,6 @@ final class KasaMenu
                     'id' => 'kasa-test-jelo',
                     'name' => 'Test jelo',
                     'price' => 450,
-                    'desc' => 'Probno jelo za proveru kase. Nije na javnom jelovniku.',
                 ],
             ],
         ];
@@ -48,22 +46,19 @@ final class KasaMenu
     }
 
     /**
-     * @return list<array{id: string, name: string, price: int, desc: string}>
+     * @return list<array{id: string, name: string, price: int}>
      */
     private static function items(Category $category): array
     {
         $items = [];
 
         foreach ($category->menuItems as $item) {
-            $description = self::description($item);
-
             if ($item->hasPriceVariants()) {
                 foreach ($item->normalizedPriceVariants() as $index => $variant) {
                     $items[] = [
                         'id' => $item->id.'-'.$index,
                         'name' => trim($item->name.' '.$variant['label']),
                         'price' => (int) round((float) $variant['price']),
-                        'desc' => $description,
                     ];
                 }
 
@@ -78,21 +73,9 @@ final class KasaMenu
                 'id' => (string) $item->id,
                 'name' => $item->name,
                 'price' => (int) round((float) $item->price),
-                'desc' => $description,
             ];
         }
 
         return $items;
-    }
-
-    private static function description(MenuItem $item): string
-    {
-        $description = trim((string) ($item->description ?: ''));
-
-        if ($description !== '') {
-            return $description;
-        }
-
-        return trim((string) ($item->contents ?: ''));
     }
 }

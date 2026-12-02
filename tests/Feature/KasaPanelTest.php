@@ -136,8 +136,10 @@ test('board lists active food and keeps hidden dishes and drinks out', function 
         ->assertSee('Doručak (do 13 h)')
         ->assertSee('Margherita 25 cm')
         ->assertSee('Test jelo')
+        ->assertSee('660')
         ->assertSee('Nova porudžbina')
         ->assertSee('Završi')
+        ->assertDontSee('Jaja i kulen.')
         ->assertDontSee('Skriveni omlet')
         ->assertDontSee('Čaša crnog')
         ->assertSee('noindex, nofollow');
